@@ -1,6 +1,12 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { RequireAuth } from "./components/RequireAuth";
 import { PageTemplate } from "./pages/PageTemplate";
+import { DevicesPage } from "./pages/DevicesPage";
+import { ImageFilterSettingsPage } from "./pages/ImageFilterSettingsPage";
+import { LoginPage } from "./pages/LoginPage";
+import { PoliciesPage } from "./pages/PoliciesPage";
+import { WhitelistPage } from "./pages/WhitelistPage";
 
 const descriptions: Record<string, string> = {
   dashboard: "At-a-glance status for users, devices, policy health, and live protection.",
@@ -20,11 +26,20 @@ const descriptions: Record<string, string> = {
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        {Object.entries(descriptions).map(([path, description]) => (
-          <Route key={path} path={`/${path}`} element={<PageTemplate title={path.replaceAll("-", " ")} description={description} />} />
-        ))}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/devices" element={<DevicesPage />} />
+          <Route path="/policies" element={<PoliciesPage />} />
+          <Route path="/whitelist" element={<WhitelistPage />} />
+          <Route path="/image-filter-settings" element={<ImageFilterSettingsPage />} />
+          {Object.entries(descriptions)
+            .filter(([path]) => path !== "devices" && path !== "image-filter-settings" && path !== "policies" && path !== "whitelist")
+            .map(([path, description]) => (
+              <Route key={path} path={`/${path}`} element={<PageTemplate title={path.replaceAll("-", " ")} description={description} />} />
+            ))}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Route>
       </Route>
     </Routes>
   );

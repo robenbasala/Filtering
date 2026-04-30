@@ -254,6 +254,63 @@ namespace Filtering.Infrastructure.Persistence.Migrations
                     b.ToTable("DeviceCommands");
                 });
 
+            modelBuilder.Entity("Filtering.Domain.Entities.ImageFilterSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("BlurStrength")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<double>("NsfwThreshold")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("PersonConfidence")
+                        .HasColumnType("float");
+
+                    b.Property<Guid?>("PolicyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("SkinSensitivity")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.HasIndex("PolicyId");
+
+                    b.HasIndex("OrganizationId", "PolicyId", "DeviceId");
+
+                    b.ToTable("ImageFilterSettings");
+                });
+
             modelBuilder.Entity("Filtering.Domain.Entities.Organization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -552,6 +609,31 @@ namespace Filtering.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("Filtering.Domain.Entities.ImageFilterSetting", b =>
+                {
+                    b.HasOne("Filtering.Domain.Entities.Device", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Filtering.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Filtering.Domain.Entities.Policy", "Policy")
+                        .WithMany()
+                        .HasForeignKey("PolicyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Device");
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Policy");
                 });
 
             modelBuilder.Entity("Filtering.Domain.Entities.Policy", b =>

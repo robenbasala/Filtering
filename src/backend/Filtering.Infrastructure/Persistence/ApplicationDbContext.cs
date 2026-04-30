@@ -19,6 +19,7 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<AccessRequest> AccessRequests => Set<AccessRequest>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
     public DbSet<DeviceCommand> DeviceCommands => Set<DeviceCommand>();
+    public DbSet<ImageFilterSetting> ImageFilterSettings => Set<ImageFilterSetting>();
     public DbSet<Schedule> Schedules => Set<Schedule>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 
@@ -47,6 +48,8 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
             .HasIndex(x => x.OccurredAtUtc);
         modelBuilder.Entity<DeviceCommand>()
             .HasIndex(x => new { x.DeviceId, x.Status, x.CreatedAtUtc });
+        modelBuilder.Entity<ImageFilterSetting>()
+            .HasIndex(x => new { x.OrganizationId, x.PolicyId, x.DeviceId });
 
         modelBuilder.Entity<Policy>()
             .HasMany(x => x.WhitelistRules)
@@ -59,5 +62,23 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
             .WithOne(x => x.Policy)
             .HasForeignKey(x => x.PolicyId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ImageFilterSetting>()
+            .HasOne(x => x.Organization)
+            .WithMany()
+            .HasForeignKey(x => x.OrganizationId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<ImageFilterSetting>()
+            .HasOne(x => x.Policy)
+            .WithMany()
+            .HasForeignKey(x => x.PolicyId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<ImageFilterSetting>()
+            .HasOne(x => x.Device)
+            .WithMany()
+            .HasForeignKey(x => x.DeviceId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

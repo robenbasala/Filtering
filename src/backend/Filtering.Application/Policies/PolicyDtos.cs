@@ -12,3 +12,4 @@ public sealed record PolicySnapshotResponse(
     DateTime IssuedAtUtc);
 
 public sealed record RuleDto(Guid Id, RuleType RuleType, string Value, bool IncludeSubdomains, DateTime? ExpiresAtUtc);
+public sealed record CreatePolicyRequest(string Name, bool StrictMode, bool IsLocked);

@@ -43,3 +43,11 @@ public enum DeviceCommandStatus
     Acknowledged = 2,
     Failed = 3
 }
+
+public enum ImageFilterMode
+{
+    Off = 0,
+    SkinBlur = 1,
+    OffensiveBlur = 2,
+    HumanRemoval = 3
+}

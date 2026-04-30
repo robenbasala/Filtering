@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { useSessionStore } from "../store/useSessionStore";
 
 const pages = [
   "Dashboard",
@@ -16,6 +17,8 @@ const pages = [
 ];
 
 export function Layout() {
+  const logout = useSessionStore((s) => s.logout);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto flex max-w-7xl">
@@ -37,6 +40,12 @@ export function Layout() {
               );
             })}
           </nav>
+          <button
+            className="mt-6 w-full rounded-md border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
+            onClick={logout}
+          >
+            Logout
+          </button>
         </aside>
         <main className="flex-1 p-6">
           <Outlet />

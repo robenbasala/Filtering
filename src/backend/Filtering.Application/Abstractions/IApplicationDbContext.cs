@@ -14,6 +14,7 @@ public interface IApplicationDbContext
     DbSet<AccessRequest> AccessRequests { get; }
     DbSet<ActivityLog> ActivityLogs { get; }
     DbSet<DeviceCommand> DeviceCommands { get; }
+    DbSet<ImageFilterSetting> ImageFilterSettings { get; }
     DbSet<Schedule> Schedules { get; }
     DbSet<Subscription> Subscriptions { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

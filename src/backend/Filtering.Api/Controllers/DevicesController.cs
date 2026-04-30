@@ -40,6 +40,20 @@ public sealed class DevicesController : ControllerBase
         return Ok(result.Data);
     }
 
+    [Authorize]
+    [HttpPost("{id:guid}/assign-policy")]
+    public async Task<IActionResult> AssignPolicy([FromRoute] Guid id, [FromBody] AssignPolicyRequest request, [FromServices] PhaseOneService service, [FromServices] IHubContext<UpdatesHub> hub, CancellationToken ct)
+    {
+        var result = await service.AssignPolicyAsync(id, request, ct);
+        if (!result.Success)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        await hub.Clients.Group($"device-{id}").SendAsync("command", new { type = "ForceSync", deviceId = id, requestedAtUtc = DateTime.UtcNow }, ct);
+        return Ok(result.Data);
+    }
+
     [AllowAnonymous]
     [HttpGet("{id:guid}/commands")]
     public async Task<IActionResult> GetPendingCommands([FromRoute] Guid id, [FromHeader(Name = "X-Device-Token")] string deviceToken, [FromServices] PhaseOneService service, CancellationToken ct)
