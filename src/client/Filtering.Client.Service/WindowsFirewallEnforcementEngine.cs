@@ -108,6 +108,8 @@ public sealed class WindowsFirewallEnforcementEngine : IEnforcementEngine
             return;
         }
 
+        _logger.LogInformation("Applying LIVE firewall: netsh {arguments}", arguments);
+
         var process = new Process
         {
             StartInfo = new ProcessStartInfo

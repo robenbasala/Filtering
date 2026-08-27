@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// SQL Server does not support Prisma enums — use String with app-level validation
+// UserRole: SUPER_ADMIN, ORG_ADMIN
+// CampaignStatus: DRAFT, ACTIVE, ARCHIVED
+// LayoutType: HERO, CENTERED, GRID, MINIMAL
+// PaymentStatus: PENDING, PAID, FAILED, REFUNDED
+// DonationSource: STRIPE, MANUAL
+// WidgetType: WIDGET_1, WIDGET_2, PAYMENT_WIDGET, TITLE_WIDGET
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  role           String   @default("ORG_ADMIN")
+  organizationId String?
+  phone          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  campaigns    Campaign[]    @relation("CreatedByUser")
+  auditLogs    AuditLog[]
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model Organization {
+  id              String   @id @default(uuid())
+  name            String
+  logoUrl         String?
+  website         String?
+  email           String?
+  phone           String?
+  addressStreet   String?
+  addressCity     String?
+  addressState    String?
+  addressZip      String?
+  stripeAccountId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users     User[]
+  campaigns Campaign[]
+}
+
+model Campaign {
+  id                            String   @id @default(uuid())
+  organizationId                String
+  createdByUserId               String
+  title                         String
+  slug                          String   @unique
+  goalAmount                    Decimal  @db.Decimal(18, 2)
+  bonusGoalAmount               Decimal? @db.Decimal(18, 2)
+  shortStory                    String?  @db.NVarChar(Max)
+  storyHtml                     String?  @db.NVarChar(Max)
+  featuredImageUrl              String?
+  status                        String   @default("DRAFT")
+  startDate                     DateTime?
+  endDate                       DateTime?
+  amountRaised                  Decimal  @default(0) @db.Decimal(18, 2)
+  donationCount                 Int      @default(0)
+  primaryColor                  String   @default("#facc15")
+  secondaryColor                String   @default("#22c55e")
+  layoutType                    String   @default("HERO")
+  presetTitle                   String?
+  recurringPresetTitle          String?
+  showPresetImage               Boolean  @default(false)
+  showTeamImage                 Boolean  @default(false)
+  sliderMode                    String?
+  sliderTime                    String?
+  sliderHeightSm                String?
+  sliderHeightMd                String?
+  sliderHeightLg                String?
+  themeImagesJson               String?  @db.NVarChar(Max)
+  customDomainEnabled           Boolean  @default(false)
+  customDomain                  String?
+  hideAmountRaised              Boolean  @default(false)
+  hideRecentDonationsBox        Boolean  @default(false)
+  campaignArchived              Boolean  @default(false)
+  confettiEnabled               Boolean  @default(false)
+  processingFeeDiamondEnabled   Boolean  @default(true)
+  defaultDonationAmountEnabled  Boolean  @default(false)
+  defaultDonationAmount         Decimal? @db.Decimal(18, 2)
+  matchersEnabled               Boolean  @default(false)
+  disableCampaignTitle          Boolean  @default(false)
+  disableSideBox                Boolean  @default(false)
+  disableShare                  Boolean  @default(false)
+  disableAddTeam                Boolean  @default(false)
+  disablePreset                 Boolean  @default(false)
+  disableDonors                 Boolean  @default(false)
+  disableTeamList               Boolean  @default(false)
+  disablePhoneDonations         Boolean  @default(false)
+  disableSlider                 Boolean  @default(false)
+  fundraiserEmail               String?
+  sendEmailToFundraiser         Boolean  @default(false)
+  fundraiserPhone               String?
+  organizationDisplayName       String?
+  organizationWebsite           String?
+  specialInstructions           String?  @db.NVarChar(Max)
+  minimumDonationAmount         Decimal  @default(5) @db.Decimal(18, 2)
+  allowProcessingFeeCover       Boolean  @default(true)
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdBy       User             @relation("CreatedByUser", fields: [createdByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  donations       Donation[]
+  teamMembers     CampaignTeam[]
+  presets         DonationPreset[]
+  widgetBlocks    WidgetBlock[]
+
+  @@index([organizationId])
+  @@index([slug])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Donation {
+  id                      String   @id @default(uuid())
+  campaignId              String
+  donorName               String?
+  donorEmail              String?
+  donorPhone              String?
+  amount                  Decimal  @db.Decimal(18, 2)
+  processingFeeAmount     Decimal  @default(0) @db.Decimal(18, 2)
+  totalAmount             Decimal  @db.Decimal(18, 2)
+  currency                String   @default("USD")
+  isAnonymous             Boolean  @default(false)
+  message                 String?  @db.NVarChar(Max)
+  paymentStatus           String   @default("PENDING")
+  source                  String   @default("STRIPE")
+  stripeCheckoutSessionId String?
+  stripePaymentIntentId   String?
+  stripeCustomerId        String?
+  receiptUrl              String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([campaignId])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model CampaignTeam {
+  id           String   @id @default(uuid())
+  campaignId   String
+  name         String
+  email        String?
+  phone        String?
+  imageUrl     String?
+  goalAmount   Decimal? @db.Decimal(18, 2)
+  amountRaised Decimal  @default(0) @db.Decimal(18, 2)
+  slug         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([campaignId])
+}
+
+model DonationPreset {
+  id          String  @id @default(uuid())
+  campaignId  String
+  title       String
+  amount      Decimal @db.Decimal(18, 2)
+  description String?
+  imageUrl    String?
+  sortOrder   Int     @default(0)
+  isRecurring Boolean @default(false)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([campaignId])
+}
+
+model WidgetBlock {
+  id          String  @id @default(uuid())
+  campaignId  String
+  type        String
+  enabled     Boolean @default(false)
+  contentHtml String? @db.NVarChar(Max)
+  sortOrder   Int     @default(0)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([campaignId])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  entityType   String
+  entityId     String?
+  action       String
+  metadataJson String?  @db.NVarChar(Max)
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+}

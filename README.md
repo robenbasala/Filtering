@@ -65,3 +65,11 @@ Default seeded admin account:
 - Password: `ChangeMe123!`
 
 Change this immediately in non-local environments.
+
+## Full laptop test (real firewall enforcement)
+
+For end-to-end testing on a Windows laptop with **live** `netsh` rules (not dry-run), see:
+
+- [docs/laptop-full-test-fa.md](docs/laptop-full-test-fa.md) (Persian walkthrough)
+- Scripts under `scripts/laptop-test/` (`Initialize-LaptopTestData.ps1`, `Start-FilteringClient.ps1`, `Reset-FilteringNetwork.ps1`)
+- Client profiles: `DOTNET_ENVIRONMENT=LaptopTest` or `LaptopTest.Full`
